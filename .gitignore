@@ -1,0 +1,14 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+build/
+dist/
+# image data and results are never committed
+*.nii
+*.nii.gz
+*.mha
+*.dcm
+analysis/data/
+analysis/outputs/
+analysis/locked/*.json
+output/

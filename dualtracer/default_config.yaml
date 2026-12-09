@@ -1,0 +1,55 @@
+# Default parameters of the dual-tracer PET framework.
+
+segmentation:
+  # nnU-Net v2 inference settings (user-supplied trained models)
+  configuration: 3d_fullres
+  folds: all
+  disable_tta: true
+  psma_dataset: null        # e.g. "Dataset024_PSMA"; required only for nnU-Net inference
+  fdg_dataset: null         # e.g. "Dataset011_FDG"
+  trainer: nnUNetTrainer
+  plans: nnUNetPlans
+
+lesions:
+  connectivity: 26          # 6, 18 or 26
+  min_volume_ml: 0.1        # applied to automated segmentations before physician review
+  min_volume_ml_reviewed: 0.0   # applied to the reviewed masks (lesions added by physicians are kept)
+
+registration:
+  # FDG CT (moving) -> PSMA CT (fixed); rigid, affine and SyN stages, Mattes mutual information
+  linear_transform: antsRegistrationSyN[a]   # rigid + affine, 1000x500x250x100 iterations
+  syn_iterations: [100, 70, 50, 20]
+  syn_metric: mattes
+  syn_sampling: 32
+  label_interpolator: nearestNeighbor
+  random_seed: 42
+
+matching:
+  overlap_fraction: 0.10    # overlap must exceed this fraction of the voxels of the smaller lesion
+
+anatomy:
+  task: total               # TotalSegmentator task (117 structures)
+  fast: false
+  min_fraction: 0.50        # provisional label when more than this fraction of lesion voxels lies in one structure
+  groups:                   # structure-name patterns -> analysis group
+    bone:
+      - vertebrae_
+      - rib_
+      - hip_
+      - sacrum
+      - femur_
+      - humerus_
+      - scapula_
+      - clavicula_
+      - sternum
+      - skull
+      - costal_cartilages
+    liver:
+      - liver
+    lung:
+      - lung_
+  lymph_node_label: lymph_node
+
+features:
+  measures: [mtv, suvmax, suvmean, tl]   # tl = TLG for FDG, TLP for PSMA
+  organ_groups: [bone, lymph_node, liver, lung]

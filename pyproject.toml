@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dualtracer"
+version = "1.0.0"
+description = "Lesion-level analysis of PSMA and FDG PET/CT: lesion partition, registration-based lesion matching, anatomical assignment and PET parameters"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE"}
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "pandas>=2.0",
+    "SimpleITK>=2.3",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+registration = ["antspyx>=0.6.0"]
+anatomy = ["TotalSegmentator==2.7.0", "nibabel>=5.0"]
+segmentation = ["nnunetv2>=2.5"]
+analysis = ["lifelines>=0.30", "statsmodels>=0.14", "scikit-learn>=1.4", "scikit-survival>=0.23", "matplotlib>=3.8"]
+test = ["pytest>=8"]
+all = ["dualtracer[registration,anatomy,segmentation,analysis,test]"]
+
+[project.scripts]
+dualtracer = "dualtracer.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["dualtracer*"]
+
+[tool.setuptools.package-data]
+dualtracer = ["default_config.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

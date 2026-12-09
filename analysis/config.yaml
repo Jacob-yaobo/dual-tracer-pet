@@ -1,0 +1,74 @@
+# Analysis configuration. Paths are relative to this file.
+
+cohorts:
+  derivation:
+    features: data/derivation_patient_features.csv   # output of `dualtracer collect`
+    lesions: data/derivation_lesion_features.csv     # output of `dualtracer collect`
+    clinical: data/derivation_clinical.csv
+  validation:
+    features: data/validation_patient_features.csv
+    lesions: data/validation_lesion_features.csv
+    clinical: data/validation_clinical.csv
+
+id_column: case_id
+
+endpoints:
+  pfs: {time: pfs_months, event: pfs_event}
+  os: {time: os_months, event: os_event}
+
+# Clinical variables tested together with the 24 PET parameters (multiple-testing family).
+# Continuous variables are dichotomized at the derivation-cohort median; binary variables (0/1) are used as is.
+clinical_variables: []
+
+# Benjamini-Hochberg correction is applied per endpoint across all tested variables.
+fdr_method: fdr_bh
+
+# Validation: PET parameters with P < alpha for PFS in the derivation cohort are tested.
+validation:
+  endpoint: pfs
+  alpha: 0.05
+
+survival_tree:
+  endpoints: [pfs, os]
+  min_group_size: 8
+  # first level: whole-body parameters; second level: lesion-phenotype parameters
+  level1_candidates: [psma_total_mtv, psma_total_suvmax, psma_total_suvmean, psma_total_tlp,
+                      fdg_total_mtv, fdg_total_suvmax, fdg_total_suvmean, fdg_total_tlg]
+  level2_candidates: [psma_concordant_mtv, psma_concordant_suvmax, psma_concordant_suvmean, psma_concordant_tlp,
+                      psma_only_mtv, psma_only_suvmax, psma_only_suvmean, psma_only_tlp,
+                      fdg_concordant_mtv, fdg_concordant_suvmax, fdg_concordant_suvmean, fdg_concordant_tlg,
+                      fdg_only_mtv, fdg_only_suvmax, fdg_only_suvmean, fdg_only_tlg]
+
+ops:
+  endpoint: pfs
+  components:
+    - {variable: fdg_bone_mtv, cutoff: median, points: 2}
+    - {variable: visceral_metastasis, cutoff: binary, points: 2}
+    - {variable: fdg_lymph_node_mtv, cutoff: median, points: 1}
+  high_risk_min_score: 2
+
+comparators:
+  mismatch_variable: mismatch          # >= 1 FDG-only lesion
+  whole_body_variable: fdg_total_mtv
+  bootstrap_resamples: 2000
+
+power:
+  alpha: 0.05
+  power: [0.8, 0.9]
+
+response:
+  response_column: psa50                  # 1 = response (e.g. PSA decline >= 50%), 0 = no response, empty = not evaluable
+  variables: [psma_total_suvmean, psma_concordant_suvmean]
+  subset_variable: psma_concordant_suvmean   # also compared in patients with >= 1 concordant lesion
+
+rsf:
+  n_estimators: 500
+  min_samples_split: 10
+  min_samples_leaf: 5
+  max_features: sqrt
+  cv_folds: 5
+  permutation_repeats: 20
+
+random_seed: 42
+locked_dir: locked
+output_dir: outputs
